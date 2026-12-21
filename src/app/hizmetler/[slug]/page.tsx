@@ -8,6 +8,12 @@ import { getImageUrl } from '@/lib/constants'
 
 export const revalidate = 60
 
+export async function generateStaticParams() {
+  const supabase = createServerSupabaseClient()
+  const { data } = await supabase.from('services').select('slug')
+  return (data || []).filter((r: { slug: string | null }) => r.slug).map((r: { slug: string }) => ({ slug: r.slug }))
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const supabase = createServerSupabaseClient()
   const { data } = await supabase.from('services').select('*').eq('slug', params.slug).single()

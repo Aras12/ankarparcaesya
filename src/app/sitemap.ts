@@ -1,10 +1,12 @@
 import { MetadataRoute } from 'next'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createServerSupabaseClient } from '@/lib/supabase/server'
+
+export const revalidate = 3600
 
 const SITE_URL = 'https://ankarparcaesyanakliye.com.tr'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = createAdminClient()
+  const supabase = createServerSupabaseClient()
 
   const [
     { data: services },
