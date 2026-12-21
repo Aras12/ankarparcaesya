@@ -5,18 +5,17 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import SiteLayout from '@/components/layout/SiteLayout'
 import Sidebar from '@/components/layout/Sidebar'
 import { getImageUrl } from '@/lib/constants'
+import { getAllRegions, getRegion } from '@/lib/regions'
 
 export const revalidate = 60
 
 export async function generateStaticParams() {
-  const supabase = createServerSupabaseClient()
-  const { data } = await supabase.from('regions').select('slug')
-  return (data || []).filter((r: { slug: string | null }) => r.slug).map((r: { slug: string }) => ({ slug: r.slug }))
+  const all = await getAllRegions(false)
+  return all.map((r) => ({ slug: r.slug }))
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const supabase = createServerSupabaseClient()
-  const { data } = await supabase.from('regions').select('*').eq('slug', params.slug).single()
+  const data = await getRegion(params.slug)
   if (!data) return {}
   return {
     title: data.title || `${data.name} Küçük Nakliye`,
@@ -27,11 +26,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function RegionDetailPage({ params }: { params: { slug: string } }) {
-  const supabase = createServerSupabaseClient()
-  const { data: region } = await supabase.from('regions').select('*').eq('slug', params.slug).single()
+  const region = await getRegion(params.slug)
   if (!region) notFound()
 
-  const { data: gallery } = await supabase.from('region_gallery').select('*').eq('region_id', region.id).order('sort_order')
+  const supabase = createServerSupabaseClient()
+  const { data: gallery } = String(region.id).startsWith('yerel-')
+    ? { data: [] as { id: string; image_url: string; alt_text?: string }[] }
+    : await supabase.from('region_gallery').select('*').eq('region_id', region.id).order('sort_order')
 
   return (
     <SiteLayout>

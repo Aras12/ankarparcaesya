@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { getAllRegions } from '@/lib/regions'
 import { getPageSeo } from '@/lib/settings'
 import SiteLayout from '@/components/layout/SiteLayout'
 import RegionsGrid from '@/components/home/RegionsGrid'
@@ -12,13 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BolgelerPage() {
-  const supabase = createServerSupabaseClient()
-  const { data: regions } = await supabase.from('regions').select('*').eq('is_active', true).order('sort_order')
+  const regions = await getAllRegions()
   return (
     <SiteLayout>
       <div className="bg-primary-600 py-12"><div className="max-w-7xl mx-auto px-4">
         <h1 className="text-white font-heading font-extrabold text-3xl">Hizmet Bölgelerimiz</h1>
-        <p className="text-white/70 mt-2">Ankara&apos;nın 25 ilçesine küçük nakliye hizmeti</p>
+        <p className="text-white/70 mt-2">Ankara&apos;nın 25 ilçesine ve Türkiye&apos;nin 81 iline parça eşya taşıma</p>
       </div></div>
       <RegionsGrid regions={regions || []} />
     </SiteLayout>

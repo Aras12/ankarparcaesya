@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { getAllRegions } from '@/lib/regions'
 
 export const revalidate = 3600
 
@@ -10,15 +11,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [
     { data: services },
-    { data: regions },
     { data: tabArticles },
     { data: blogPosts },
   ] = await Promise.all([
     supabase.from('services').select('slug, updated_at').eq('is_active', true),
-    supabase.from('regions').select('slug, updated_at').eq('is_active', true),
     supabase.from('tab_articles').select('slug, updated_at').eq('is_active', true),
     supabase.from('blog_posts').select('slug, updated_at').eq('is_published', true),
   ])
+
+  const regions = await getAllRegions()
 
   const staticPages = [
     { url: SITE_URL, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 1.0 },
