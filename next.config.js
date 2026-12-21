@@ -9,6 +9,9 @@ const nextConfig = {
     minimumCacheTTL: 2592000,
   },
   compress: true,
+  async headers() {
+    return [{ source: '/:path*', headers: [{ key: 'x-site-surum', value: '2026-12-21-isr' }] }]
+  },
 }
 
 module.exports = nextConfig
